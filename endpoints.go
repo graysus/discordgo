@@ -23,7 +23,7 @@ var (
 	EndpointSmActive   = EndpointSm + "active.json"
 	EndpointSmUpcoming = EndpointSm + "upcoming.json"
 
-	EndpointDiscord        = "https://web.fluxer.app/"
+	EndpointDiscord        = "https://fluxer.com/api"
 	EndpointAPI            = EndpointDiscord + "api/v" + APIVersion + "/"
 	EndpointGuilds         = EndpointAPI + "guilds/"
 	EndpointChannels       = EndpointAPI + "channels/"
