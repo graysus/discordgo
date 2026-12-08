@@ -2270,7 +2270,9 @@ func (s *Session) VoiceRegions(options ...RequestOption) (st []*VoiceRegion, err
 // Gateway returns the websocket Gateway address
 func (s *Session) Gateway(options ...RequestOption) (gateway string, err error) {
 
-	response, err := s.RequestWithBucketID("GET", EndpointGateway, nil, EndpointGateway, options...)
+	return "wss://gateway.fluxer.com/"
+
+	/*response, err := s.RequestWithBucketID("GET", EndpointGateway, nil, EndpointGateway, options...)
 	if err != nil {
 		return
 	}
@@ -2292,7 +2294,7 @@ func (s *Session) Gateway(options ...RequestOption) (gateway string, err error) 
 		gateway += "/"
 	}
 
-	return
+	return*/
 }
 
 // GatewayBot returns the websocket Gateway address and the recommended number of shards
