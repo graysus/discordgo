@@ -45,11 +45,11 @@ To standardize and make things less messy we have a certain code style, that is 
 
 When naming a REST method, while it might seem counterintuitive, we specify the entity before the action verb (for GET endpoints we don’t specify one however). Here’s an example:
 
-> Endpoint name: Get Channel Message
+> s.Endpoints. name: Get Channel Message
 >
 > Method name: `ChannelMessage`
 
-> Endpoint name: Edit Channel Message
+> s.Endpoints. name: Edit Channel Message
 >
 > Method name: `ChannelMessageEdit`
 
@@ -59,16 +59,16 @@ When making a complex REST endpoint, sometimes you might need to implement a `Pa
 
 - If an endpoint/set of endpoints have mostly same parameters, it’s a good idea to use a single `Param` structure for them. Here’s an example:
     
-    > Endpoint: `GuildMemberEdit`
+    > s.Endpoints.: `GuildMemberEdit`
     >
     > `Param` structure: `GuildMemberParams` 
 - If an endpoint/set of endpoints have differentiating parameters, `Param` structure can be named after the endpoint’s verb. Here’s an example:
     
-    > Endpoint: `ChannelMessageSendComplex`
+    > s.Endpoints.: `ChannelMessageSendComplex`
     >
     > `Param` structure: `MessageSend`
     
-    > Endpoint: `ChannelMessageEditComplex`
+    > s.Endpoints.: `ChannelMessageEditComplex`
     >
     > `Param` structure: `MessageEdit` 
 

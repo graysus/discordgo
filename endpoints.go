@@ -13,256 +13,419 @@ package discordgo
 
 import "strconv"
 
-// APIVersion is the Discord API version used for the REST and Websocket API.
-var APIVersion = "1"
+type Endpoints struct {
+	// APIVersion is the Discord API version used for the REST and Websocket API.
+	APIVersion string
 
-// Known Discord API Endpoints.
-var (
-	EndpointStatus     = "https://status.discord.com/api/v2/"
-	EndpointSm         = EndpointStatus + "scheduled-maintenances/"
-	EndpointSmActive   = EndpointSm + "active.json"
-	EndpointSmUpcoming = EndpointSm + "upcoming.json"
+	Status,
+	Sm,
+	SmActive,
+	SmUpcoming string
 
-	EndpointDiscord        = "https://fluxer.com/"
-	EndpointAPI            = EndpointDiscord + "api/v" + APIVersion + "/"
-	EndpointGuilds         = EndpointAPI + "guilds/"
-	EndpointChannels       = EndpointAPI + "channels/"
-	EndpointUsers          = EndpointAPI + "users/"
-	EndpointGateway        = EndpointAPI + "gateway"
-	EndpointGatewayBot     = EndpointGateway + "/bot"
-	EndpointWebhooks       = EndpointAPI + "webhooks/"
-	EndpointStickers       = EndpointAPI + "stickers/"
-	EndpointStageInstances = EndpointAPI + "stage-instances"
-	EndpointSKUs           = EndpointAPI + "skus"
+	Discord,
+	API,
+	Guilds,
+	Channels,
+	Users,
+	Gateway,
+	GatewayBot,
+	GatewaySocket,
+	Webhooks,
+	Stickers,
+	StageInstances,
+	SKUs string
 
-	EndpointCDN             = "https://cdn.discordapp.com/"
-	EndpointCDNAttachments  = EndpointCDN + "attachments/"
-	EndpointCDNAvatars      = EndpointCDN + "avatars/"
-	EndpointCDNIcons        = EndpointCDN + "icons/"
-	EndpointCDNSplashes     = EndpointCDN + "splashes/"
-	EndpointCDNChannelIcons = EndpointCDN + "channel-icons/"
-	EndpointCDNBanners      = EndpointCDN + "banners/"
-	EndpointCDNGuilds       = EndpointCDN + "guilds/"
-	EndpointCDNRoleIcons    = EndpointCDN + "role-icons/"
+	CDN,
+	CDNAttachments,
+	CDNAvatars,
+	CDNIcons,
+	CDNSplashes,
+	CDNChannelIcons,
+	CDNBanners,
+	CDNGuilds,
+	CDNRoleIcons string
 
-	EndpointVoice        = EndpointAPI + "/voice/"
-	EndpointVoiceRegions = EndpointVoice + "regions"
+	Voice,
+	VoiceRegions string
 
-	EndpointUser               = func(uID string) string { return EndpointUsers + uID }
-	EndpointUserAvatar         = func(uID, aID string) string { return EndpointCDNAvatars + uID + "/" + aID + ".png" }
-	EndpointUserAvatarAnimated = func(uID, aID string) string { return EndpointCDNAvatars + uID + "/" + aID + ".gif" }
-	EndpointDefaultUserAvatar  = func(idx int) string {
-		return EndpointCDN + "embed/avatars/" + strconv.Itoa(idx) + ".png"
-	}
-	EndpointUserBanner = func(uID, cID string) string {
-		return EndpointCDNBanners + uID + "/" + cID + ".png"
-	}
-	EndpointUserBannerAnimated = func(uID, cID string) string {
-		return EndpointCDNBanners + uID + "/" + cID + ".gif"
-	}
+	GuildCreate,
+	Applications string
 
-	EndpointUserGuilds                    = func(uID string) string { return EndpointUsers + uID + "/guilds" }
-	EndpointUserGuild                     = func(uID, gID string) string { return EndpointUsers + uID + "/guilds/" + gID }
-	EndpointUserGuildMember               = func(uID, gID string) string { return EndpointUserGuild(uID, gID) + "/member" }
-	EndpointUserChannels                  = func(uID string) string { return EndpointUsers + uID + "/channels" }
-	EndpointUserApplicationRoleConnection = func(aID string) string { return EndpointUsers + "@me/applications/" + aID + "/role-connection" }
-	EndpointUserConnections               = func(uID string) string { return EndpointUsers + uID + "/connections" }
+	OAuth2,
+	OAuth2Applications string
 
-	EndpointGuild                    = func(gID string) string { return EndpointGuilds + gID }
-	EndpointGuildAutoModeration      = func(gID string) string { return EndpointGuild(gID) + "/auto-moderation" }
-	EndpointGuildAutoModerationRules = func(gID string) string { return EndpointGuildAutoModeration(gID) + "/rules" }
-	EndpointGuildAutoModerationRule  = func(gID, rID string) string { return EndpointGuildAutoModerationRules(gID) + "/" + rID }
-	EndpointGuildThreads             = func(gID string) string { return EndpointGuild(gID) + "/threads" }
-	EndpointGuildActiveThreads       = func(gID string) string { return EndpointGuildThreads(gID) + "/active" }
-	EndpointGuildPreview             = func(gID string) string { return EndpointGuilds + gID + "/preview" }
-	EndpointGuildChannels            = func(gID string) string { return EndpointGuilds + gID + "/channels" }
-	EndpointGuildMembers             = func(gID string) string { return EndpointGuilds + gID + "/members" }
-	EndpointGuildMembersSearch       = func(gID string) string { return EndpointGuildMembers(gID) + "/search" }
-	EndpointGuildMember              = func(gID, uID string) string { return EndpointGuilds + gID + "/members/" + uID }
-	EndpointGuildMemberRole          = func(gID, uID, rID string) string { return EndpointGuilds + gID + "/members/" + uID + "/roles/" + rID }
-	EndpointGuildBans                = func(gID string) string { return EndpointGuilds + gID + "/bans" }
-	EndpointGuildBan                 = func(gID, uID string) string { return EndpointGuilds + gID + "/bans/" + uID }
-	EndpointGuildIntegrations        = func(gID string) string { return EndpointGuilds + gID + "/integrations" }
-	EndpointGuildIntegration         = func(gID, iID string) string { return EndpointGuilds + gID + "/integrations/" + iID }
-	EndpointGuildRoles               = func(gID string) string { return EndpointGuilds + gID + "/roles" }
-	EndpointGuildRole                = func(gID, rID string) string { return EndpointGuilds + gID + "/roles/" + rID }
-	EndpointGuildRoleMemberCounts    = func(gID string) string { return EndpointGuildRoles(gID) + "/member-counts" }
-	EndpointGuildInvites             = func(gID string) string { return EndpointGuilds + gID + "/invites" }
-	EndpointGuildWidget              = func(gID string) string { return EndpointGuilds + gID + "/widget" }
-	EndpointGuildEmbed               = EndpointGuildWidget
-	EndpointGuildPrune               = func(gID string) string { return EndpointGuilds + gID + "/prune" }
-	EndpointGuildIcon                = func(gID, hash string) string { return EndpointCDNIcons + gID + "/" + hash + ".png" }
-	EndpointGuildIconAnimated        = func(gID, hash string) string { return EndpointCDNIcons + gID + "/" + hash + ".gif" }
-	EndpointGuildSplash              = func(gID, hash string) string { return EndpointCDNSplashes + gID + "/" + hash + ".png" }
-	EndpointGuildWebhooks            = func(gID string) string { return EndpointGuilds + gID + "/webhooks" }
-	EndpointGuildAuditLogs           = func(gID string) string { return EndpointGuilds + gID + "/audit-logs" }
-	EndpointGuildEmojis              = func(gID string) string { return EndpointGuilds + gID + "/emojis" }
-	EndpointGuildEmoji               = func(gID, eID string) string { return EndpointGuilds + gID + "/emojis/" + eID }
-	EndpointGuildBanner              = func(gID, hash string) string { return EndpointCDNBanners + gID + "/" + hash + ".png" }
-	EndpointGuildBannerAnimated      = func(gID, hash string) string { return EndpointCDNBanners + gID + "/" + hash + ".gif" }
-	EndpointGuildStickers            = func(gID string) string { return EndpointGuilds + gID + "/stickers" }
-	EndpointGuildSticker             = func(gID, sID string) string { return EndpointGuilds + gID + "/stickers/" + sID }
-	EndpointStageInstance            = func(cID string) string { return EndpointStageInstances + "/" + cID }
-	EndpointGuildScheduledEvents     = func(gID string) string { return EndpointGuilds + gID + "/scheduled-events" }
-	EndpointGuildScheduledEvent      = func(gID, eID string) string { return EndpointGuilds + gID + "/scheduled-events/" + eID }
-	EndpointGuildScheduledEventUsers = func(gID, eID string) string { return EndpointGuildScheduledEvent(gID, eID) + "/users" }
-	EndpointGuildOnboarding          = func(gID string) string { return EndpointGuilds + gID + "/onboarding" }
-	EndpointGuildTemplate            = func(tID string) string { return EndpointGuilds + "templates/" + tID }
-	EndpointGuildTemplates           = func(gID string) string { return EndpointGuilds + gID + "/templates" }
-	EndpointGuildTemplateSync        = func(gID, tID string) string { return EndpointGuilds + gID + "/templates/" + tID }
-	EndpointGuildMemberAvatar        = func(gId, uID, aID string) string {
-		return EndpointCDNGuilds + gId + "/users/" + uID + "/avatars/" + aID + ".png"
-	}
-	EndpointGuildMemberAvatarAnimated = func(gId, uID, aID string) string {
-		return EndpointCDNGuilds + gId + "/users/" + uID + "/avatars/" + aID + ".gif"
-	}
-	EndpointGuildMemberBanner = func(gId, uID, hash string) string {
-		return EndpointCDNGuilds + gId + "/users/" + uID + "/banners/" + hash + ".png"
-	}
-	EndpointGuildMemberBannerAnimated = func(gId, uID, hash string) string {
-		return EndpointCDNGuilds + gId + "/users/" + uID + "/banners/" + hash + ".gif"
-	}
-	EndpointGuildMemberVoiceState = func(gID, uID string) string {
-		return EndpointGuild(gID) + "/voice-states/" + uID
-	}
+	NitroStickersPacks string
 
-	EndpointRoleIcon = func(rID, hash string) string {
-		return EndpointCDNRoleIcons + rID + "/" + hash + ".png"
-	}
+	Oauth2,
+	Oauth2Applications string
+}
 
-	EndpointChannel                             = func(cID string) string { return EndpointChannels + cID }
-	EndpointChannelThreads                      = func(cID string) string { return EndpointChannel(cID) + "/threads" }
-	EndpointChannelActiveThreads                = func(cID string) string { return EndpointChannelThreads(cID) + "/active" }
-	EndpointChannelPublicArchivedThreads        = func(cID string) string { return EndpointChannelThreads(cID) + "/archived/public" }
-	EndpointChannelPrivateArchivedThreads       = func(cID string) string { return EndpointChannelThreads(cID) + "/archived/private" }
-	EndpointChannelJoinedPrivateArchivedThreads = func(cID string) string { return EndpointChannel(cID) + "/users/@me/threads/archived/private" }
-	EndpointChannelPermissions                  = func(cID string) string { return EndpointChannels + cID + "/permissions" }
-	EndpointChannelPermission                   = func(cID, tID string) string { return EndpointChannels + cID + "/permissions/" + tID }
-	EndpointChannelInvites                      = func(cID string) string { return EndpointChannels + cID + "/invites" }
-	EndpointChannelTyping                       = func(cID string) string { return EndpointChannels + cID + "/typing" }
-	EndpointChannelMessages                     = func(cID string) string { return EndpointChannels + cID + "/messages" }
-	EndpointChannelMessage                      = func(cID, mID string) string { return EndpointChannels + cID + "/messages/" + mID }
-	EndpointChannelMessageThread                = func(cID, mID string) string { return EndpointChannelMessage(cID, mID) + "/threads" }
-	EndpointChannelMessagesBulkDelete           = func(cID string) string { return EndpointChannel(cID) + "/messages/bulk-delete" }
-	EndpointChannelMessagesPins                 = func(cID string) string { return EndpointChannel(cID) + "/messages/pins" }
-	EndpointChannelMessagePin                   = func(cID, mID string) string { return EndpointChannel(cID) + "/messages/pins/" + mID }
-	EndpointChannelMessageCrosspost             = func(cID, mID string) string { return EndpointChannel(cID) + "/messages/" + mID + "/crosspost" }
-	EndpointChannelFollow                       = func(cID string) string { return EndpointChannel(cID) + "/followers" }
-	EndpointThreadMembers                       = func(tID string) string { return EndpointChannel(tID) + "/thread-members" }
-	EndpointThreadMember                        = func(tID, mID string) string { return EndpointThreadMembers(tID) + "/" + mID }
+// Known Discord API Endpoints
+func (e *Endpoints) SetupDiscord() {
+	e.APIVersion = "9"
 
-	EndpointGroupIcon = func(cID, hash string) string { return EndpointCDNChannelIcons + cID + "/" + hash + ".png" }
+	e.Status = "https://status.discord.com/api/v2/"
+	e.Sm = e.Status + "scheduled-maintenances/"
+	e.SmActive = e.Sm + "active.json"
+	e.SmUpcoming = e.Sm + "upcoming.json"
 
-	EndpointSticker            = func(sID string) string { return EndpointStickers + sID }
-	EndpointNitroStickersPacks = EndpointAPI + "/sticker-packs"
+	e.Discord = "https://discord.com/"
+	e.API = e.Discord + "api/v" + e.APIVersion + "/"
+	e.Guilds = e.API + "guilds/"
+	e.Channels = e.API + "channels/"
+	e.Users = e.API + "users/"
+	e.Gateway = e.API + "gateway"
+	e.GatewayBot = e.Gateway + "/bot"
+	e.GatewaySocket = ""
+	e.Webhooks = e.API + "webhooks/"
+	e.Stickers = e.API + "stickers/"
+	e.StageInstances = e.API + "stage-instances"
+	e.SKUs = e.API + "skus"
 
-	EndpointChannelWebhooks = func(cID string) string { return EndpointChannel(cID) + "/webhooks" }
-	EndpointWebhook         = func(wID string) string { return EndpointWebhooks + wID }
-	EndpointWebhookToken    = func(wID, token string) string { return EndpointWebhooks + wID + "/" + token }
-	EndpointWebhookMessage  = func(wID, token, messageID string) string {
-		return EndpointWebhookToken(wID, token) + "/messages/" + messageID
-	}
+	e.CDN = "https://cdn.discordapp.com/"
+	e.CDNAttachments = e.CDN + "attachments/"
+	e.CDNAvatars = e.CDN + "avatars/"
+	e.CDNIcons = e.CDN + "icons/"
+	e.CDNSplashes = e.CDN + "splashes/"
+	e.CDNChannelIcons = e.CDN + "channel-icons/"
+	e.CDNBanners = e.CDN + "banners/"
+	e.CDNGuilds = e.CDN + "guilds/"
+	e.CDNRoleIcons = e.CDN + "role-icons/"
 
-	EndpointMessageReactionsAll = func(cID, mID string) string {
-		return EndpointChannelMessage(cID, mID) + "/reactions"
-	}
-	EndpointMessageReactions = func(cID, mID, eID string) string {
-		return EndpointChannelMessage(cID, mID) + "/reactions/" + eID
-	}
-	EndpointMessageReaction = func(cID, mID, eID, uID string) string {
-		return EndpointMessageReactions(cID, mID, eID) + "/" + uID
-	}
+	e.Voice = e.API + "/voice/"
+	e.VoiceRegions = e.Voice + "regions"
 
-	EndpointPoll = func(cID, mID string) string {
-		return EndpointChannel(cID) + "/polls/" + mID
-	}
-	EndpointPollAnswerVoters = func(cID, mID string, aID int) string {
-		return EndpointPoll(cID, mID) + "/answers/" + strconv.Itoa(aID)
-	}
-	EndpointPollExpire = func(cID, mID string) string {
-		return EndpointPoll(cID, mID) + "/expire"
-	}
+	e.GuildCreate = e.API + "guilds"
 
-	EndpointApplicationSKUs = func(aID string) string {
-		return EndpointApplication(aID) + "/skus"
-	}
+	e.Applications = e.API + "applications"
 
-	EndpointEntitlements = func(aID string) string {
-		return EndpointApplication(aID) + "/entitlements"
-	}
-	EndpointEntitlement = func(aID, eID string) string {
-		return EndpointEntitlements(aID) + "/" + eID
-	}
-	EndpointEntitlementConsume = func(aID, eID string) string {
-		return EndpointEntitlement(aID, eID) + "/consume"
-	}
-
-	EndpointSubscriptions = func(skuID string) string {
-		return EndpointSKUs + "/" + skuID + "/subscriptions"
-	}
-	EndpointSubscription = func(skuID, subID string) string {
-		return EndpointSubscriptions(skuID) + "/" + subID
-	}
-
-	EndpointApplicationGlobalCommands = func(aID string) string {
-		return EndpointApplication(aID) + "/commands"
-	}
-	EndpointApplicationGlobalCommand = func(aID, cID string) string {
-		return EndpointApplicationGlobalCommands(aID) + "/" + cID
-	}
-
-	EndpointApplicationGuildCommands = func(aID, gID string) string {
-		return EndpointApplication(aID) + "/guilds/" + gID + "/commands"
-	}
-	EndpointApplicationGuildCommand = func(aID, gID, cID string) string {
-		return EndpointApplicationGuildCommands(aID, gID) + "/" + cID
-	}
-	EndpointApplicationCommandPermissions = func(aID, gID, cID string) string {
-		return EndpointApplicationGuildCommand(aID, gID, cID) + "/permissions"
-	}
-	EndpointApplicationCommandsGuildPermissions = func(aID, gID string) string {
-		return EndpointApplicationGuildCommands(aID, gID) + "/permissions"
-	}
-	EndpointInteraction = func(aID, iToken string) string {
-		return EndpointAPI + "interactions/" + aID + "/" + iToken
-	}
-	EndpointInteractionResponse = func(iID, iToken string) string {
-		return EndpointInteraction(iID, iToken) + "/callback"
-	}
-	EndpointInteractionResponseActions = func(aID, iToken string) string {
-		return EndpointWebhookMessage(aID, iToken, "@original")
-	}
-	EndpointFollowupMessage = func(aID, iToken string) string {
-		return EndpointWebhookToken(aID, iToken)
-	}
-	EndpointFollowupMessageActions = func(aID, iToken, mID string) string {
-		return EndpointWebhookMessage(aID, iToken, mID)
-	}
-
-	EndpointGuildCreate = EndpointAPI + "guilds"
-
-	EndpointInvite = func(iID string) string { return EndpointAPI + "invites/" + iID }
-
-	EndpointEmoji         = func(eID string) string { return EndpointCDN + "emojis/" + eID + ".png" }
-	EndpointEmojiAnimated = func(eID string) string { return EndpointCDN + "emojis/" + eID + ".gif" }
-
-	EndpointApplications                      = EndpointAPI + "applications"
-	EndpointApplication                       = func(aID string) string { return EndpointApplications + "/" + aID }
-	EndpointApplicationRoleConnectionMetadata = func(aID string) string { return EndpointApplication(aID) + "/role-connections/metadata" }
-
-	EndpointApplicationEmojis = func(aID string) string { return EndpointApplication(aID) + "/emojis" }
-	EndpointApplicationEmoji  = func(aID, eID string) string { return EndpointApplication(aID) + "/emojis/" + eID }
-
-	EndpointOAuth2                  = EndpointAPI + "oauth2/"
-	EndpointOAuth2Applications      = EndpointOAuth2 + "applications"
-	EndpointOAuth2Application       = func(aID string) string { return EndpointOAuth2Applications + "/" + aID }
-	EndpointOAuth2ApplicationsBot   = func(aID string) string { return EndpointOAuth2Applications + "/" + aID + "/bot" }
-	EndpointOAuth2ApplicationAssets = func(aID string) string { return EndpointOAuth2Applications + "/" + aID + "/assets" }
+	e.OAuth2 = e.API + "oauth2/"
+	e.OAuth2Applications = e.OAuth2 + "applications"
+	e.NitroStickersPacks = e.API + "/sticker-packs"
 
 	// TODO: Deprecated, remove in the next release
-	EndpointOauth2                  = EndpointOAuth2
-	EndpointOauth2Applications      = EndpointOAuth2Applications
-	EndpointOauth2Application       = EndpointOAuth2Application
-	EndpointOauth2ApplicationsBot   = EndpointOAuth2ApplicationsBot
-	EndpointOauth2ApplicationAssets = EndpointOAuth2ApplicationAssets
-)
+	e.Oauth2 = e.OAuth2
+	e.Oauth2Applications = e.OAuth2Applications
+}
+
+// TODO: multi instance
+func (e *Endpoints) SetupFluxer(instance string) {
+	e.APIVersion = "1"
+
+	e.Status = "https://status.discord.com/api/v2/"
+	e.Sm = e.Status + "scheduled-maintenances/"
+	e.SmActive = e.Sm + "active.json"
+	e.SmUpcoming = e.Sm + "upcoming.json"
+
+	e.Discord = "https://fluxer.com/"
+	e.API = e.Discord + "api/v" + e.APIVersion + "/"
+	e.Guilds = e.API + "guilds/"
+	e.Channels = e.API + "channels/"
+	e.Users = e.API + "users/"
+	e.Gateway = e.API + "gateway"
+	e.GatewayBot = e.Gateway + "/bot"
+	e.GatewaySocket = "wss://gateway.fluxer.com/"
+	e.Webhooks = e.API + "webhooks/"
+	e.Stickers = e.API + "stickers/"
+	e.StageInstances = e.API + "stage-instances"
+	e.SKUs = e.API + "skus"
+
+	e.CDN = "https://cdn.discordapp.com/"
+	e.CDNAttachments = e.CDN + "attachments/"
+	e.CDNAvatars = e.CDN + "avatars/"
+	e.CDNIcons = e.CDN + "icons/"
+	e.CDNSplashes = e.CDN + "splashes/"
+	e.CDNChannelIcons = e.CDN + "channel-icons/"
+	e.CDNBanners = e.CDN + "banners/"
+	e.CDNGuilds = e.CDN + "guilds/"
+	e.CDNRoleIcons = e.CDN + "role-icons/"
+
+	e.Voice = e.API + "/voice/"
+	e.VoiceRegions = e.Voice + "regions"
+
+	e.GuildCreate = e.API + "guilds"
+
+	e.Applications = e.API + "applications"
+
+	e.OAuth2 = e.API + "oauth2/"
+	e.OAuth2Applications = e.OAuth2 + "applications"
+	e.NitroStickersPacks = e.API + "/sticker-packs"
+
+	// TODO: Deprecated, remove in the next release
+	e.Oauth2 = e.OAuth2
+	e.Oauth2Applications = e.OAuth2Applications
+}
+
+func (e *Endpoints) User(uID string) string { return e.Users + uID }
+func (e *Endpoints) UserAvatar(uID, aID string) string {
+	return e.CDNAvatars + uID + "/" + aID + ".png"
+}
+func (e *Endpoints) UserAvatarAnimated(uID, aID string) string {
+	return e.CDNAvatars + uID + "/" + aID + ".gif"
+}
+func (e *Endpoints) DefaultUserAvatar(idx int) string {
+	return e.CDN + "embed/avatars/" + strconv.Itoa(idx) + ".png"
+}
+func (e *Endpoints) UserBanner(uID, cID string) string {
+	return e.CDNBanners + uID + "/" + cID + ".png"
+}
+func (e *Endpoints) UserBannerAnimated(uID, cID string) string {
+	return e.CDNBanners + uID + "/" + cID + ".gif"
+}
+
+func (e *Endpoints) UserGuilds(uID string) string           { return e.Users + uID + "/guilds" }
+func (e *Endpoints) UserGuild(uID, gID string) string       { return e.Users + uID + "/guilds/" + gID }
+func (e *Endpoints) UserGuildMember(uID, gID string) string { return e.UserGuild(uID, gID) + "/member" }
+func (e *Endpoints) UserChannels(uID string) string         { return e.Users + uID + "/channels" }
+func (e *Endpoints) UserApplicationRoleConnection(aID string) string {
+	return e.Users + "@me/applications/" + aID + "/role-connection"
+}
+func (e *Endpoints) UserConnections(uID string) string { return e.Users + uID + "/connections" }
+
+func (e *Endpoints) Guild(gID string) string               { return e.Guilds + gID }
+func (e *Endpoints) GuildAutoModeration(gID string) string { return e.Guild(gID) + "/auto-moderation" }
+func (e *Endpoints) GuildAutoModerationRules(gID string) string {
+	return e.GuildAutoModeration(gID) + "/rules"
+}
+func (e *Endpoints) GuildAutoModerationRule(gID, rID string) string {
+	return e.GuildAutoModerationRules(gID) + "/" + rID
+}
+func (e *Endpoints) GuildThreads(gID string) string       { return e.Guild(gID) + "/threads" }
+func (e *Endpoints) GuildActiveThreads(gID string) string { return e.GuildThreads(gID) + "/active" }
+func (e *Endpoints) GuildPreview(gID string) string       { return e.Guilds + gID + "/preview" }
+func (e *Endpoints) GuildChannels(gID string) string      { return e.Guilds + gID + "/channels" }
+func (e *Endpoints) GuildMembers(gID string) string       { return e.Guilds + gID + "/members" }
+func (e *Endpoints) GuildMembersSearch(gID string) string { return e.GuildMembers(gID) + "/search" }
+func (e *Endpoints) GuildMember(gID, uID string) string   { return e.Guilds + gID + "/members/" + uID }
+func (e *Endpoints) GuildMemberRole(gID, uID, rID string) string {
+	return e.Guilds + gID + "/members/" + uID + "/roles/" + rID
+}
+func (e *Endpoints) GuildBans(gID string) string         { return e.Guilds + gID + "/bans" }
+func (e *Endpoints) GuildBan(gID, uID string) string     { return e.Guilds + gID + "/bans/" + uID }
+func (e *Endpoints) GuildIntegrations(gID string) string { return e.Guilds + gID + "/integrations" }
+func (e *Endpoints) GuildIntegration(gID, iID string) string {
+	return e.Guilds + gID + "/integrations/" + iID
+}
+func (e *Endpoints) GuildRoles(gID string) string     { return e.Guilds + gID + "/roles" }
+func (e *Endpoints) GuildRole(gID, rID string) string { return e.Guilds + gID + "/roles/" + rID }
+func (e *Endpoints) GuildRoleMemberCounts(gID string) string {
+	return e.GuildRoles(gID) + "/member-counts"
+}
+func (e *Endpoints) GuildInvites(gID string) string    { return e.Guilds + gID + "/invites" }
+func (e *Endpoints) GuildWidget(gID string) string     { return e.Guilds + gID + "/widget" }
+func (e *Endpoints) GuildEmbed(gID string) string      { return e.Guilds + gID + "/widget" }
+func (e *Endpoints) GuildPrune(gID string) string      { return e.Guilds + gID + "/prune" }
+func (e *Endpoints) GuildIcon(gID, hash string) string { return e.CDNIcons + gID + "/" + hash + ".png" }
+func (e *Endpoints) GuildIconAnimated(gID, hash string) string {
+	return e.CDNIcons + gID + "/" + hash + ".gif"
+}
+func (e *Endpoints) GuildSplash(gID, hash string) string {
+	return e.CDNSplashes + gID + "/" + hash + ".png"
+}
+func (e *Endpoints) GuildWebhooks(gID string) string   { return e.Guilds + gID + "/webhooks" }
+func (e *Endpoints) GuildAuditLogs(gID string) string  { return e.Guilds + gID + "/audit-logs" }
+func (e *Endpoints) GuildEmojis(gID string) string     { return e.Guilds + gID + "/emojis" }
+func (e *Endpoints) GuildEmoji(gID, eID string) string { return e.Guilds + gID + "/emojis/" + eID }
+func (e *Endpoints) GuildBanner(gID, hash string) string {
+	return e.CDNBanners + gID + "/" + hash + ".png"
+}
+func (e *Endpoints) GuildBannerAnimated(gID, hash string) string {
+	return e.CDNBanners + gID + "/" + hash + ".gif"
+}
+func (e *Endpoints) GuildStickers(gID string) string     { return e.Guilds + gID + "/stickers" }
+func (e *Endpoints) GuildSticker(gID, sID string) string { return e.Guilds + gID + "/stickers/" + sID }
+func (e *Endpoints) StageInstance(cID string) string     { return e.StageInstances + "/" + cID }
+func (e *Endpoints) GuildScheduledEvents(gID string) string {
+	return e.Guilds + gID + "/scheduled-events"
+}
+func (e *Endpoints) GuildScheduledEvent(gID, eID string) string {
+	return e.Guilds + gID + "/scheduled-events/" + eID
+}
+func (e *Endpoints) GuildScheduledEventUsers(gID, eID string) string {
+	return e.GuildScheduledEvent(gID, eID) + "/users"
+}
+func (e *Endpoints) GuildOnboarding(gID string) string { return e.Guilds + gID + "/onboarding" }
+func (e *Endpoints) GuildTemplate(tID string) string   { return e.Guilds + "templates/" + tID }
+func (e *Endpoints) GuildTemplates(gID string) string  { return e.Guilds + gID + "/templates" }
+func (e *Endpoints) GuildTemplateSync(gID, tID string) string {
+	return e.Guilds + gID + "/templates/" + tID
+}
+func (e *Endpoints) GuildMemberAvatar(gId, uID, aID string) string {
+	return e.CDNGuilds + gId + "/users/" + uID + "/avatars/" + aID + ".png"
+}
+func (e *Endpoints) GuildMemberAvatarAnimated(gId, uID, aID string) string {
+	return e.CDNGuilds + gId + "/users/" + uID + "/avatars/" + aID + ".gif"
+}
+func (e *Endpoints) GuildMemberBanner(gId, uID, hash string) string {
+	return e.CDNGuilds + gId + "/users/" + uID + "/banners/" + hash + ".png"
+}
+func (e *Endpoints) GuildMemberBannerAnimated(gId, uID, hash string) string {
+	return e.CDNGuilds + gId + "/users/" + uID + "/banners/" + hash + ".gif"
+}
+func (e *Endpoints) GuildMemberVoiceState(gID, uID string) string {
+	return e.Guild(gID) + "/voice-states/" + uID
+}
+
+func (e *Endpoints) RoleIcon(rID, hash string) string {
+	return e.CDNRoleIcons + rID + "/" + hash + ".png"
+}
+
+func (e *Endpoints) Channel(cID string) string              { return e.Channels + cID }
+func (e *Endpoints) ChannelThreads(cID string) string       { return e.Channel(cID) + "/threads" }
+func (e *Endpoints) ChannelActiveThreads(cID string) string { return e.ChannelThreads(cID) + "/active" }
+func (e *Endpoints) ChannelPublicArchivedThreads(cID string) string {
+	return e.ChannelThreads(cID) + "/archived/public"
+}
+func (e *Endpoints) ChannelPrivateArchivedThreads(cID string) string {
+	return e.ChannelThreads(cID) + "/archived/private"
+}
+func (e *Endpoints) ChannelJoinedPrivateArchivedThreads(cID string) string {
+	return e.Channel(cID) + "/users/@me/threads/archived/private"
+}
+func (e *Endpoints) ChannelPermissions(cID string) string { return e.Channels + cID + "/permissions" }
+func (e *Endpoints) ChannelPermission(cID, tID string) string {
+	return e.Channels + cID + "/permissions/" + tID
+}
+func (e *Endpoints) ChannelInvites(cID string) string  { return e.Channels + cID + "/invites" }
+func (e *Endpoints) ChannelTyping(cID string) string   { return e.Channels + cID + "/typing" }
+func (e *Endpoints) ChannelMessages(cID string) string { return e.Channels + cID + "/messages" }
+func (e *Endpoints) ChannelMessage(cID, mID string) string {
+	return e.Channels + cID + "/messages/" + mID
+}
+func (e *Endpoints) ChannelMessageThread(cID, mID string) string {
+	return e.ChannelMessage(cID, mID) + "/threads"
+}
+func (e *Endpoints) ChannelMessagesBulkDelete(cID string) string {
+	return e.Channel(cID) + "/messages/bulk-delete"
+}
+func (e *Endpoints) ChannelMessagesPins(cID string) string { return e.Channel(cID) + "/messages/pins" }
+func (e *Endpoints) ChannelMessagePin(cID, mID string) string {
+	return e.Channel(cID) + "/messages/pins/" + mID
+}
+func (e *Endpoints) ChannelMessageCrosspost(cID, mID string) string {
+	return e.Channel(cID) + "/messages/" + mID + "/crosspost"
+}
+func (e *Endpoints) ChannelFollow(cID string) string     { return e.Channel(cID) + "/followers" }
+func (e *Endpoints) ThreadMembers(tID string) string     { return e.Channel(tID) + "/thread-members" }
+func (e *Endpoints) ThreadMember(tID, mID string) string { return e.ThreadMembers(tID) + "/" + mID }
+
+func (e *Endpoints) GroupIcon(cID, hash string) string {
+	return e.CDNChannelIcons + cID + "/" + hash + ".png"
+}
+
+func (e *Endpoints) Sticker(sID string) string { return e.Stickers + sID }
+
+func (e *Endpoints) ChannelWebhooks(cID string) string     { return e.Channel(cID) + "/webhooks" }
+func (e *Endpoints) Webhook(wID string) string             { return e.Webhooks + wID }
+func (e *Endpoints) WebhookToken(wID, token string) string { return e.Webhooks + wID + "/" + token }
+func (e *Endpoints) WebhookMessage(wID, token, messageID string) string {
+	return e.WebhookToken(wID, token) + "/messages/" + messageID
+}
+
+func (e *Endpoints) MessageReactionsAll(cID, mID string) string {
+	return e.ChannelMessage(cID, mID) + "/reactions"
+}
+func (e *Endpoints) MessageReactions(cID, mID, eID string) string {
+	return e.ChannelMessage(cID, mID) + "/reactions/" + eID
+}
+func (e *Endpoints) MessageReaction(cID, mID, eID, uID string) string {
+	return e.MessageReactions(cID, mID, eID) + "/" + uID
+}
+
+func (e *Endpoints) Poll(cID, mID string) string {
+	return e.Channel(cID) + "/polls/" + mID
+}
+func (e *Endpoints) PollAnswerVoters(cID, mID string, aID int) string {
+	return e.Poll(cID, mID) + "/answers/" + strconv.Itoa(aID)
+}
+func (e *Endpoints) PollExpire(cID, mID string) string {
+	return e.Poll(cID, mID) + "/expire"
+}
+
+func (e *Endpoints) ApplicationSKUs(aID string) string {
+	return e.Application(aID) + "/skus"
+}
+
+func (e *Endpoints) Entitlements(aID string) string {
+	return e.Application(aID) + "/entitlements"
+}
+func (e *Endpoints) Entitlement(aID, eID string) string {
+	return e.Entitlements(aID) + "/" + eID
+}
+func (e *Endpoints) EntitlementConsume(aID, eID string) string {
+	return e.Entitlement(aID, eID) + "/consume"
+}
+
+func (e *Endpoints) Subscriptions(skuID string) string {
+	return e.SKUs + "/" + skuID + "/subscriptions"
+}
+func (e *Endpoints) Subscription(skuID, subID string) string {
+	return e.Subscriptions(skuID) + "/" + subID
+}
+
+func (e *Endpoints) ApplicationGlobalCommands(aID string) string {
+	return e.Application(aID) + "/commands"
+}
+func (e *Endpoints) ApplicationGlobalCommand(aID, cID string) string {
+	return e.ApplicationGlobalCommands(aID) + "/" + cID
+}
+
+func (e *Endpoints) ApplicationGuildCommands(aID, gID string) string {
+	return e.Application(aID) + "/guilds/" + gID + "/commands"
+}
+func (e *Endpoints) ApplicationGuildCommand(aID, gID, cID string) string {
+	return e.ApplicationGuildCommands(aID, gID) + "/" + cID
+}
+func (e *Endpoints) ApplicationCommandPermissions(aID, gID, cID string) string {
+	return e.ApplicationGuildCommand(aID, gID, cID) + "/permissions"
+}
+func (e *Endpoints) ApplicationCommandsGuildPermissions(aID, gID string) string {
+	return e.ApplicationGuildCommands(aID, gID) + "/permissions"
+}
+func (e *Endpoints) Interaction(aID, iToken string) string {
+	return e.API + "interactions/" + aID + "/" + iToken
+}
+func (e *Endpoints) InteractionResponse(iID, iToken string) string {
+	return e.Interaction(iID, iToken) + "/callback"
+}
+func (e *Endpoints) InteractionResponseActions(aID, iToken string) string {
+	return e.WebhookMessage(aID, iToken, "@original")
+}
+func (e *Endpoints) FollowupMessage(aID, iToken string) string {
+	return e.WebhookToken(aID, iToken)
+}
+func (e *Endpoints) FollowupMessageActions(aID, iToken, mID string) string {
+	return e.WebhookMessage(aID, iToken, mID)
+}
+
+func (e *Endpoints) Invite(iID string) string { return e.API + "invites/" + iID }
+
+func (e *Endpoints) Emoji(eID string) string         { return e.CDN + "emojis/" + eID + ".png" }
+func (e *Endpoints) EmojiAnimated(eID string) string { return e.CDN + "emojis/" + eID + ".gif" }
+
+func (e *Endpoints) Application(aID string) string { return e.Applications + "/" + aID }
+func (e *Endpoints) ApplicationRoleConnectionMetadata(aID string) string {
+	return e.Application(aID) + "/role-connections/metadata"
+}
+
+func (e *Endpoints) ApplicationEmojis(aID string) string { return e.Application(aID) + "/emojis" }
+func (e *Endpoints) ApplicationEmoji(aID, eID string) string {
+	return e.Application(aID) + "/emojis/" + eID
+}
+
+func (e *Endpoints) OAuth2Application(aID string) string { return e.OAuth2Applications + "/" + aID }
+func (e *Endpoints) OAuth2ApplicationsBot(aID string) string {
+	return e.OAuth2Applications + "/" + aID + "/bot"
+}
+func (e *Endpoints) OAuth2ApplicationAssets(aID string) string {
+	return e.OAuth2Applications + "/" + aID + "/assets"
+}
+
+// TODO: remove with the other
+func (e *Endpoints) Oauth2Application(aID string) string { return e.OAuth2Applications + "/" + aID }
+func (e *Endpoints) Oauth2ApplicationsBot(aID string) string {
+	return e.OAuth2Applications + "/" + aID + "/bot"
+}
+func (e *Endpoints) Oauth2ApplicationAssets(aID string) string {
+	return e.OAuth2Applications + "/" + aID + "/assets"
+}

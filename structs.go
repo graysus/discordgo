@@ -23,6 +23,11 @@ import (
 	"github.com/gorilla/websocket"
 )
 
+const (
+	ModeDiscord = iota
+	ModeFluxer
+)
+
 // A Session represents a connection to the Discord API.
 type Session struct {
 	sync.RWMutex
@@ -38,6 +43,9 @@ type Session struct {
 	// Debug for printing JSON request/responses
 	Debug    bool // Deprecated, will be removed.
 	LogLevel int
+
+	Mode      int
+	Endpoints Endpoints
 
 	// Should the session reconnect the websocket on errors.
 	ShouldReconnectOnError bool
@@ -967,8 +975,8 @@ type GuildPreview struct {
 //
 //	size:    The size of the desired icon image as a power of two
 //	         Image size can be any power of two between 16 and 4096.
-func (g *GuildPreview) IconURL(size string) string {
-	return iconURL(g.Icon, EndpointGuildIcon(g.ID, g.Icon), EndpointGuildIconAnimated(g.ID, g.Icon), size)
+func (g *GuildPreview) IconURL(e *Endpoints, size string) string {
+	return iconURL(g.Icon, e.GuildIcon(g.ID, g.Icon), e.GuildIconAnimated(g.ID, g.Icon), size)
 }
 
 // GuildScheduledEvent is a representation of a scheduled event in a guild. Only for retrieval of the data.
@@ -1287,16 +1295,16 @@ const (
 //
 //	size:    The size of the desired icon image as a power of two
 //	         Image size can be any power of two between 16 and 4096.
-func (g *Guild) IconURL(size string) string {
-	return iconURL(g.Icon, EndpointGuildIcon(g.ID, g.Icon), EndpointGuildIconAnimated(g.ID, g.Icon), size)
+func (g *Guild) IconURL(e *Endpoints, size string) string {
+	return iconURL(g.Icon, e.GuildIcon(g.ID, g.Icon), e.GuildIconAnimated(g.ID, g.Icon), size)
 }
 
 // BannerURL returns a URL to the guild's banner.
 //
 //	size:    The size of the desired banner image as a power of two
 //	         Image size can be any power of two between 16 and 4096.
-func (g *Guild) BannerURL(size string) string {
-	return bannerURL(g.Banner, EndpointGuildBanner(g.ID, g.Banner), EndpointGuildBannerAnimated(g.ID, g.Banner), size)
+func (g *Guild) BannerURL(e *Endpoints, size string) string {
+	return bannerURL(g.Banner, e.GuildBanner(g.ID, g.Banner), e.GuildBannerAnimated(g.ID, g.Banner), size)
 }
 
 // A UserGuild holds a brief version of a Guild
@@ -1437,12 +1445,12 @@ func (r *Role) Mention() string {
 //
 //	size:    The size of the desired role icon as a power of two
 //	         Image size can be any power of two between 16 and 4096.
-func (r *Role) IconURL(size string) string {
+func (r *Role) IconURL(e *Endpoints, size string) string {
 	if r.Icon == "" {
 		return ""
 	}
 
-	URL := EndpointRoleIcon(r.ID, r.Icon)
+	URL := e.RoleIcon(r.ID, r.Icon)
 
 	if size != "" {
 		return URL + "?size=" + size
@@ -1614,13 +1622,13 @@ func (m *Member) Mention() string {
 //	size:    The size of the user's avatar as a power of two
 //	         if size is an empty string, no size parameter will
 //	         be added to the URL.
-func (m *Member) AvatarURL(size string) string {
+func (m *Member) AvatarURL(e *Endpoints, size string) string {
 	if m.Avatar == "" {
-		return m.User.AvatarURL(size)
+		return m.User.AvatarURL(e, size)
 	}
 	// The default/empty avatar case should be handled by the above condition
-	return avatarURL(m.Avatar, "", EndpointGuildMemberAvatar(m.GuildID, m.User.ID, m.Avatar),
-		EndpointGuildMemberAvatarAnimated(m.GuildID, m.User.ID, m.Avatar), size)
+	return avatarURL(m.Avatar, "", e.GuildMemberAvatar(m.GuildID, m.User.ID, m.Avatar),
+		e.GuildMemberAvatarAnimated(m.GuildID, m.User.ID, m.Avatar), size)
 
 }
 
@@ -1628,14 +1636,14 @@ func (m *Member) AvatarURL(size string) string {
 //
 //	size:    The size of the desired banner image as a power of two
 //	         Image size can be any power of two between 16 and 4096.
-func (m *Member) BannerURL(size string) string {
+func (m *Member) BannerURL(e *Endpoints, size string) string {
 	if m.Banner == "" {
-		return m.User.BannerURL(size)
+		return m.User.BannerURL(e, size)
 	}
 	return bannerURL(
 		m.Banner,
-		EndpointGuildMemberBanner(m.GuildID, m.User.ID, m.Banner),
-		EndpointGuildMemberBannerAnimated(m.GuildID, m.User.ID, m.Banner),
+		e.GuildMemberBanner(m.GuildID, m.User.ID, m.Banner),
+		e.GuildMemberBannerAnimated(m.GuildID, m.User.ID, m.Banner),
 		size,
 	)
 }

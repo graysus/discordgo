@@ -81,7 +81,7 @@ func TestRatelimitGlobal(t *testing.T) {
 	}
 }
 
-func BenchmarkRatelimitSingleEndpoint(b *testing.B) {
+func BenchmarkRatelimitSinglesEndpoint(b *testing.B) {
 	rl := NewRatelimiter()
 	for i := 0; i < b.N; i++ {
 		sendBenchReq("/guilds/99/channels", rl)

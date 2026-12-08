@@ -13,7 +13,7 @@ import (
 )
 
 var oauthConfig = oauth2.Config{
-	Endpoint: oauth2.Endpoint{
+	s.Endpoints.: oauth2.s.Endpoints.{
 		AuthURL:  "https://discord.com/oauth2/authorize",
 		TokenURL: "https://discord.com/api/oauth2/token",
 	},

@@ -13,7 +13,7 @@ gamers that's free, secure, and works on both your desktop and phone.
 ### Why DiscordGo?
 * High Performance
 * Minimal Memory & CPU Load
-* Low-level bindings to Discord REST API Endpoints
+* Low-level bindings to Discord REST API s.Endpoints.s
 * Support for the data websocket interface
 * Multi-Server voice connections (send and receive)
 * State tracking and caching
