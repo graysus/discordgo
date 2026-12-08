@@ -1791,6 +1791,9 @@ func (s *Session) ChannelMessageSendComplex(channelID string, data *MessageSend,
 			return
 		}
 	}
+	if len(data.Embeds) == 0 {
+		data.Embeds = nil
+	}
 
 	for _, embed := range data.Embeds {
 		if embed.Type == "" {
