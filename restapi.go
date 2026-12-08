@@ -2270,7 +2270,7 @@ func (s *Session) VoiceRegions(options ...RequestOption) (st []*VoiceRegion, err
 // Gateway returns the websocket Gateway address
 func (s *Session) Gateway(options ...RequestOption) (gateway string, err error) {
 
-	return "wss://gateway.fluxer.com/"
+	return "wss://gateway.fluxer.com/", nil
 
 	/*response, err := s.RequestWithBucketID("GET", EndpointGateway, nil, EndpointGateway, options...)
 	if err != nil {
