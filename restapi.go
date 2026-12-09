@@ -2272,8 +2272,8 @@ func (s *Session) VoiceRegions(options ...RequestOption) (st []*VoiceRegion, err
 
 // Gateway returns the websocket Gateway address
 func (s *Session) Gateway(options ...RequestOption) (gateway string, err error) {
-	if s.Endpoints.GatewaySocket != "" {
-		gateway = s.Endpoints.GatewaySocket
+	if s.Mode == ModeFluxer {
+		gateway = s.FluxerInstanceInfo.Endpoints.Gateway
 		return
 	}
 

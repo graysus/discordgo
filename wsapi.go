@@ -712,6 +712,32 @@ type voiceChannelJoinOp struct {
 	Data voiceChannelJoinData `json:"d"`
 }
 
+func (s *Session) SetupDiscord() {
+	s.Lock()
+	defer s.Unlock()
+
+	s.Mode = ModeDiscord
+	s.Instance = ""
+	s.FluxerInstanceInfo = nil
+	s.Endpoints.SetupDiscord()
+}
+
+func (s *Session) SetupFluxer(instance string) error {
+	s.Lock()
+	defer s.Unlock()
+
+	inf, err := GetFluxerInstanceInfo(instance)
+	if err != nil {
+		return err
+	}
+
+	s.Mode = ModeFluxer
+	s.Instance = instance
+	s.FluxerInstanceInfo = inf
+	s.Endpoints.SetupFluxer(instance, s.FluxerInstanceInfo)
+	return nil
+}
+
 // ChannelVoiceJoin joins the session user to a voice channel.
 //
 //	gID     : Guild ID of the channel to join.

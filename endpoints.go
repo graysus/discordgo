@@ -29,7 +29,6 @@ type Endpoints struct {
 	Users,
 	Gateway,
 	GatewayBot,
-	GatewaySocket,
 	Webhooks,
 	Stickers,
 	StageInstances,
@@ -76,7 +75,6 @@ func (e *Endpoints) SetupDiscord() {
 	e.Users = e.API + "users/"
 	e.Gateway = e.API + "gateway"
 	e.GatewayBot = e.Gateway + "/bot"
-	e.GatewaySocket = ""
 	e.Webhooks = e.API + "webhooks/"
 	e.Stickers = e.API + "stickers/"
 	e.StageInstances = e.API + "stage-instances"
@@ -108,29 +106,37 @@ func (e *Endpoints) SetupDiscord() {
 	e.Oauth2Applications = e.OAuth2Applications
 }
 
-// TODO: multi instance
-func (e *Endpoints) SetupFluxer(instance string) {
+// Get known end points of Fluxer instance
+func (e *Endpoints) SetupFluxer(instance string, inf *FluxerInstanceInfo) {
 	e.APIVersion = "1"
 
-	e.Status = "https://status.discord.com/api/v2/"
-	e.Sm = e.Status + "scheduled-maintenances/"
-	e.SmActive = e.Sm + "active.json"
-	e.SmUpcoming = e.Sm + "upcoming.json"
+	e.Status = ""
+	e.Sm = ""
+	e.SmActive = ""
+	e.SmUpcoming = ""
 
-	e.Discord = "https://fluxer.com/"
-	e.API = e.Discord + "api/v" + e.APIVersion + "/"
+	if inf.Endpoints.Webapp != nil {
+		e.Discord = *inf.Endpoints.Webapp
+	} else {
+		e.Discord = ""
+	}
+
+	e.API = AddEndChar(inf.Endpoints.APIPublic, "/") + "v" + e.APIVersion + "/"
 	e.Guilds = e.API + "guilds/"
 	e.Channels = e.API + "channels/"
 	e.Users = e.API + "users/"
 	e.Gateway = e.API + "gateway"
 	e.GatewayBot = e.Gateway + "/bot"
-	e.GatewaySocket = "wss://gateway.fluxer.com/"
 	e.Webhooks = e.API + "webhooks/"
 	e.Stickers = e.API + "stickers/"
 	e.StageInstances = e.API + "stage-instances"
 	e.SKUs = e.API + "skus"
 
-	e.CDN = "https://cdn.discordapp.com/"
+	if inf.Endpoints.Media != nil {
+		e.CDN = AddEndChar(*inf.Endpoints.Media, "/")
+	} else {
+		e.CDN = ""
+	}
 	e.CDNAttachments = e.CDN + "attachments/"
 	e.CDNAvatars = e.CDN + "avatars/"
 	e.CDNIcons = e.CDN + "icons/"

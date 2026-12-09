@@ -44,8 +44,10 @@ type Session struct {
 	Debug    bool // Deprecated, will be removed.
 	LogLevel int
 
-	Mode      int
-	Endpoints Endpoints
+	Mode               int
+	Instance           string
+	FluxerInstanceInfo *FluxerInstanceInfo
+	Endpoints          Endpoints
 
 	// Should the session reconnect the websocket on errors.
 	ShouldReconnectOnError bool
