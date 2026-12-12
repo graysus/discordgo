@@ -1607,6 +1607,7 @@ type Member struct {
 	Pending bool `json:"pending"`
 
 	// Total permissions of the member in the channel, including overrides, returned when in the interaction object.
+	// DOES NOT WORK ON FLUXER.
 	Permissions int64 `json:"permissions,string"`
 
 	// The time at which the member's timeout will expire.

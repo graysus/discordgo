@@ -1120,6 +1120,22 @@ func (s *Session) GuildRoles(guildID string, options ...RequestOption) (st []*Ro
 // guildID   : The ID of a Guild.
 // roleID    : The ID of a Role.
 func (s *Session) GuildRole(guildID, roleID string, options ...RequestOption) (st *Role, err error) {
+	// The endpoint does not exist on Fluxer, add this compatibility behavior instead.
+	if s.Mode == ModeFluxer {
+		roles, err := s.GuildRoles(guildID)
+		if err != nil {
+			return nil, err
+		}
+
+		for _, role := range roles {
+			if role.ID == roleID {
+				return role, nil
+			}
+		}
+
+		return nil, errors.New("Role not found")
+	}
+
 	body, err := s.RequestWithBucketID("GET", s.Endpoints.GuildRole(guildID, roleID), nil, s.Endpoints.GuildRole(guildID, ""), options...)
 	if err != nil {
 		return
